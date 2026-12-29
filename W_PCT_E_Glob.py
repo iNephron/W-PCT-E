@@ -118,7 +118,7 @@ if if2007:
     lis_kcl = 0.50e-08
     lis_nahco3 =  0.050e-07
     lis_na_clhco3 =  3.50e-08  #0.0700e-06 #
-    nnhe3 = 0.27500e-08
+    # Both configurations use the shared NHE3 abundance below.
     #lis_na_clhco3 =  0.0300e-06 #
 else:
 
@@ -226,7 +226,7 @@ xhp = 0.1450e+01
 # epithelial model nnhe3 = 0.27500e-08
 nae1 = 0.0000e+00
 ntsc = 0.0000e+00
-#abundance of NHE3
+# Shared NHE3 abundance. The Figure_9_10 experiment sets its own step values.
 nnhe3 = 0.27500e-08
 # luminal model  lpmi = 0.4000e-03
 # epithelial model lpmi = 0.2000e-03

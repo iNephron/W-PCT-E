@@ -4,15 +4,20 @@ This repository contains the following Python scripts:
 
 * The W-PCT-E model simulation can be found in the Python code: ``W_PCT_E_Sim_Fig.py``.
 
-* The W-PCT-E model parameters can be found in ``W-PCT-E-Glob.py``.
+* The W-PCT-E model parameters can be found in ``W_PCT_E_Glob.py``.
 
 * To reproduce figures from the article use the Python code: ``Figures_W_PCT_E.py``.
 
 To ensure your Python environment has the required Python modules used in these scripts, but sure to perform something similar to ``pip install -r requirements.txt`` as appropriate for your platform and Python environment.
 
+For ordinary runs, edit the shared ``nnhe3`` abundance in ``W_PCT_E_Glob.py``.
+This setting applies to both parameter configurations. The ``Figure_9_10``
+experiment supplies its own stepped values. Use ``python test_nhe3_abundance.py``
+to check the unmodified defaults and a temporary edit without running a simulation.
+
 The various findings reported in the article can be reproduced using these scripts in the following manner.
 
-1. To reproduce the published observations and predictions of [Weinstein2007]_, reader needs to tune the model parameters accordingly by defining ``if2007 = 1`` in ``W-PCT-E-Glob.py``.
+1. To reproduce the published observations and predictions of [Weinstein2007]_, reader needs to tune the model parameters accordingly by defining ``if2007 = 1`` in ``W_PCT_E_Glob.py``.
 
 2. To reproduce the result from [Weinstein1992]_, the model parameters and boundary conditions should be tuned by defining  ``Figure_4a = 1``, ``Figure_4b = 1`` and ``Figure_4c = 1``.
 

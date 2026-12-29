@@ -1401,6 +1401,7 @@ if Figure_4a:
             result_flx = eQs(guess, 0)
             for i in range(len(result_flx)):
                 flx[i][t] = result_flx[i]
+            flux_cl[t] = fikm_cl[t] + fekm_cl[t]
 
     my_list = {'fekm_cl': fekm_cl, 'fikm_cl': fikm_cl, 'flux_cl': flux_cl, 'mylist_hco3': mylist_hco3}
     pickled_list = pickle.dumps(my_list)
@@ -1445,6 +1446,7 @@ if Figure_4b:
             result_flx = eQs(guess, 0)
             for i in range(len(result_flx)):
                 flx[i][t] = result_flx[i]
+            flux_cl[t] = fikm_cl[t] + fekm_cl[t]
     fig4b = plt.figure(constrained_layout=True)
     spec2 = gridspec.GridSpec(ncols=1, nrows=1, figure=fig4b)
     ax1 = fig4b.add_subplot(spec2[0, 0])
@@ -1487,6 +1489,7 @@ if Figure_4c:
             result_flx = eQs(guess, 0)
             for i in range(len(result_flx)):
                 flx[i][t] = result_flx[i]
+            flux_cl[t] = fikm_cl[t] + fekm_cl[t]
     my_list = {'fekm_cl': fekm_cl, 'fikm_cl': fikm_cl, 'flux_cl': flux_cl, 'mylist_hco2': mylist_hco2}
     pickled_list = pickle.dumps(my_list)
     of = open('Data_Figure_4c.py', 'wb')

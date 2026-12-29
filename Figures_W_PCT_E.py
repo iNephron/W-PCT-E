@@ -237,7 +237,9 @@ if Figure_6A:
     read_file = f.read()
     my_loaded_list0 = pickle.loads(read_file)
     f.close()
+    from flux_panel import check_flux_panel
     scale_factor = 1e6
+    check_flux_panel(my_loaded_list0, by="route", scale=scale_factor)
     flux_me = np.array(my_loaded_list0 [ 'fekm' ])
     flux_mi = np.array(my_loaded_list0 [ 'fikm' ])
     flux_is = np.array(my_loaded_list0 [ 'fiks' ])
@@ -318,7 +320,9 @@ if Figure_8A:
     read_file = f.read()
     my_loaded_list0 = pickle.loads(read_file)
     f.close()
+    from flux_panel import check_flux_panel
     scale_factor = 1e6
+    check_flux_panel(my_loaded_list0, by="route", scale=scale_factor)
     flux_me = scale_factor*np.array(my_loaded_list0 [ 'fekm' ])
     flux_mi = scale_factor*np.array(my_loaded_list0 [ 'fikm' ])
     flux_is = scale_factor*np.array(my_loaded_list0 [ 'fiks' ])

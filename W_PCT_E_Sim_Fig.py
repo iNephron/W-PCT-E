@@ -80,6 +80,11 @@ def goldman(hab, a, z, va, vb, ca, cb, param_goldman):
         return[0]
     elif zab == 0 or va == vb and ca > 0 and cb > 0:
         return hab * a * (ca - cb)
+    elif abs(zab) < 2.5e-4:
+        # Keep the small voltage term in both differences when exp rounds to one.
+        drop = -np.expm1(-abs(zab))
+        driving = (ca - cb) + (cb if zab > 0 else -ca) * drop
+        return hab * a * (abs(zab) / drop) * driving
     elif zab > 0:
         return hab * a * zab * (ca - cb * np.exp(-zab)) / (1 - np.exp(-zab))
     else:

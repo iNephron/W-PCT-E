@@ -983,7 +983,8 @@ def eQs(guess, solver):
                 fikm_gluc)
         phie_cur = cure + curi
         phi[34] = phie_cur
-        return phi
+        # Keep a later evaluation from overwriting a caller's saved residuals.
+        return phi.copy()
     else:
         flux = 1
         if flux:

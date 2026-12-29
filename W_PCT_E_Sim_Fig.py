@@ -1002,6 +1002,25 @@ def eQs(guess, solver):
            clvl_imp]
 
 
+def _advance_one_step(guess):
+    """Store fluxes at the solver's returned point and carry it into the next step."""
+    result = scipy.optimize.root(eQs, np.array(guess), 1)
+    if not result.success:
+        raise RuntimeError(f"Step {t} failed: {result.message}")
+    for name, values in (("state", result.x), ("residual", result.fun)):
+        if values.shape != (len(vars),) or not np.isfinite(values).all():
+            raise RuntimeError(f"Step {t} returned an invalid {name}")
+
+    # A trial evaluation may have left different values in vars. eQs rewrites them.
+    accepted = list(result.x)
+    fluxes = eQs(accepted, 0)
+    if np.shape(fluxes) != (len(flx),) or not np.isfinite(fluxes).all():
+        raise RuntimeError(f"Step {t} returned invalid fluxes")
+    for i, value in enumerate(fluxes):
+        flx[i][t] = value
+    return accepted
+
+
 t0 = 0
 tf = 2000
 T = 20000
@@ -1158,35 +1177,19 @@ if Figure_9_10:
             elif 0 < t <= T / len(cmna):
                 nnhe3 = n_nhe3[0]
                 mylist[t] = n_nhe3[0]
-                result = scipy.optimize.root(eQs, np.array(guess), 1)
-                guess = [var[t] for var in vars]
-                result_flx = eQs(guess, 0)
-                for i in range(len(result_flx)):
-                    flx[i][t] = result_flx[i]
+                guess = _advance_one_step(guess)
             elif 1 * T / len(cmna) < t <= 2 * T / len(cmna):
                 nnhe3 = n_nhe3[1]
                 mylist[t] = n_nhe3[1]
-                result = scipy.optimize.root(eQs, np.array(guess), 1)
-                guess = [var[t] for var in vars]
-                result_flx = eQs(guess, 0)
-                for i in range(len(result_flx)):
-                    flx[i][t] = result_flx[i]
+                guess = _advance_one_step(guess)
             elif 2 * T / len(cmna) < t <= 3 * T / len(cmna):
                 nnhe3 = n_nhe3[2]
                 mylist[t] = n_nhe3[2]
-                result = scipy.optimize.root(eQs, np.array(guess), 1)
-                guess = [var[t] for var in vars]
-                result_flx = eQs(guess, 0)
-                for i in range(len(result_flx)):
-                    flx[i][t] = result_flx[i]
+                guess = _advance_one_step(guess)
             elif 3 * T / len(cmna) < t <= 4 * T / len(cmna):
                 nnhe3 = n_nhe3[3]
                 mylist[t] = n_nhe3[3]
-                result = scipy.optimize.root(eQs, np.array(guess), 1)
-                guess = [var[t] for var in vars]
-                result_flx = eQs(guess, 0)
-                for i in range(len(result_flx)):
-                    flx[i][t] = result_flx[i]
+                guess = _advance_one_step(guess)
             elif 4 * T / len(cmna) < t <= 5 * T / len(cmna):
                 # lmi_nagluc  = lmi_na_gluc [4]
                 # mylist[t] =lmi_na_gluc [4]
@@ -1198,11 +1201,7 @@ if Figure_9_10:
                 # n_p = l_na_k[4]
                 # mylist[t] = l_na_k[4]
 
-                result = scipy.optimize.root(eQs, np.array(guess), 1)
-                guess = [var[t] for var in vars]
-                result_flx = eQs(guess, 0)
-                for i in range(len(result_flx)):
-                    flx[i][t] = result_flx[i]
+                guess = _advance_one_step(guess)
     else:
         print('Error')
 
@@ -1285,11 +1284,7 @@ if Figure_5:
             cs_cl = cmcl[0]
             mylist_na[t] = cmna[0]
             mylist_cl[t] = cmcl[0]
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx=eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t]=result_flx[i]
+            guess = _advance_one_step(guess)
         elif 1 * T / len(cmna) < t <= 2 * T / len(cmna):
             mylist_na[t]=cmna[1]
             mylist_cl[t]=cmcl[1]
@@ -1297,11 +1292,7 @@ if Figure_5:
             cm_cl=cmcl[1]
             cs_na=cmna[1]
             cs_cl=cmcl[1]
-            result=scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx=eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t]=result_flx[i]
+            guess = _advance_one_step(guess)
         elif 2 * T / len(cmna) < t <= 3 * T / len(cmna):
             cm_na=cmna[2]
             cm_cl=cmcl[2]
@@ -1309,11 +1300,7 @@ if Figure_5:
             cs_cl=cmcl[2]
             mylist_na[t]=cmna[2]
             mylist_cl[t]=cmcl[2]
-            result=scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx=eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t]=result_flx[i]
+            guess = _advance_one_step(guess)
         elif 3 * T / len(cmna) < t <= 4 * T / len(cmna):
             cm_na=cmna[3]
             cm_cl=cmcl[3]
@@ -1321,11 +1308,7 @@ if Figure_5:
             cs_cl=cmcl[3]
             mylist_na[t]=cmna[3]
             mylist_cl[t]=cmcl[3]
-            result=scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx=eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t]=result_flx[i]
+            guess = _advance_one_step(guess)
         elif 4 * T / len(cmna) < t <= 5 * T / len(cmna):
             cm_na=cmna[4]
             cm_cl=cmcl[4]
@@ -1333,11 +1316,7 @@ if Figure_5:
             cs_cl=cmcl[4]
             mylist_na[t]=cmna[4]
             mylist_cl[t]=cmcl[4]
-            result=scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx=eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
         else:
             print('t is not in a defined range.')
     t=np.linspace(t0, tf, T)
@@ -1396,11 +1375,7 @@ if Figure_4a:
             his_h2co2 = 0.0600
             hie_h2co2 = 0.0600
             cm_hco3 = mylist_hco3[t]
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
 
     my_list = {'fekm_cl': fekm_cl, 'fikm_cl': fikm_cl, 'flux_cl': flux_cl, 'mylist_hco3': mylist_hco3}
     pickled_list = pickle.dumps(my_list)
@@ -1440,11 +1415,7 @@ if Figure_4b:
             cm_hco2 = mylist_hco2[t]
             cs_hco2 = mylist_hco2[t]
             cm_hco3 = 0.004
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     fig4b = plt.figure(constrained_layout=True)
     spec2 = gridspec.GridSpec(ncols=1, nrows=1, figure=fig4b)
     ax1 = fig4b.add_subplot(spec2[0, 0])
@@ -1482,11 +1453,7 @@ if Figure_4c:
             his_h2co2 = 0.1 * 0.0600
             cm_hco2 = mylist_hco2[t]
             cs_hco2 = mylist_hco2[t]
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     my_list = {'fekm_cl': fekm_cl, 'fikm_cl': fikm_cl, 'flux_cl': flux_cl, 'mylist_hco2': mylist_hco2}
     pickled_list = pickle.dumps(my_list)
     of = open('Data_Figure_4c.py', 'wb')
@@ -1512,11 +1479,7 @@ if Figure_6_7_8:
         if t == T:
             break
         else:
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     my_list_default = {'na': [fekm_na[-1], fikm_na[-1], fiks_na[-1], fike_na[-1], feks_na[-1]],
                        'k': [fekm_k[-1], fikm_k[-1], fiks_k[-1], fike_k[-1], feks_k[-1]],
                        'cl': [fekm_cl[-1], fikm_cl[-1], fiks_cl[-1], fike_cl[-1], feks_cl[-1]],
@@ -1544,11 +1507,7 @@ if Figure_6_7_8:
             break
         else:
             param_sodium_pumps = 0
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     my_list_nak = {'na': [fekm_na[-1], fikm_na[-1], fiks_na[-1], fike_na[-1], feks_na[-1]],
                    'k': [fekm_k[-1], fikm_k[-1], fiks_k[-1], fike_k[-1], feks_k[-1]],
                    'cl': [fekm_cl[-1], fikm_cl[-1], fiks_cl[-1], fike_cl[-1], feks_cl[-1]],
@@ -1574,11 +1533,7 @@ if Figure_6_7_8:
         else:
             param_sodium_pumps = 1
             param_kcl = 0
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     my_list_kcl = {'na': [fekm_na[-1], fikm_na[-1], fiks_na[-1], fike_na[-1], feks_na[-1]],
                    'k': [fekm_k[-1], fikm_k[-1], fiks_k[-1], fike_k[-1], feks_k[-1]],
                    'cl': [fekm_cl[-1], fikm_cl[-1], fiks_cl[-1], fike_cl[-1], feks_cl[-1]],
@@ -1602,20 +1557,12 @@ if Figure_6_7_8:
             param_sodium_pumps = 1
             param_kcl = 1
             param_nahco3 = 1
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
         else:
             param_sodium_pumps = 1
             param_kcl = 1
             param_nahco3 = 0
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     my_list_nahco3 = {'na':[fekm_na[-1], fikm_na[-1], fiks_na[-1], fike_na[-1], feks_na[-1]],
                       'k':[fekm_k[-1], fikm_k[-1], fiks_k[-1], fike_k[-1], feks_k[-1]],
                       'cl':[fekm_cl[-1], fikm_cl[-1], fiks_cl[-1], fike_cl[-1], feks_cl[-1]],
@@ -1656,11 +1603,7 @@ if Figure_6_7_8:
             param_kcl = 1
             param_nahco3 = 1
             param_nhe3 = 0
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     my_list_nhe3 = {'na':[fekm_na[-1], fikm_na[-1], fiks_na[-1], fike_na[-1], feks_na[-1]],
                     'k':[fekm_k[-1], fikm_k[-1], fiks_k[-1], fike_k[-1], feks_k[-1]],
                     'cl':[fekm_cl[-1], fikm_cl[-1], fiks_cl[-1], fike_cl[-1], feks_cl[-1]],
@@ -1688,11 +1631,7 @@ if Figure_6_7_8:
             param_nahco3 = 1
             param_nhe3 = 1
             param_sglt = 0
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
     my_list_nagluc = {'na':[fekm_na[-1], fikm_na[-1], fiks_na[-1], fike_na[-1], feks_na[-1]],
                       'k':[fekm_k[-1], fikm_k[-1], fiks_k[-1], fike_k[-1], feks_k[-1]],
                       'cl':[fekm_cl[-1], fikm_cl[-1], fiks_cl[-1], fike_cl[-1], feks_cl[-1]],
@@ -1717,11 +1656,7 @@ if Figure_6_7_8:
             param_nhe3 = 1
             param_sglt = 1
             param_h2po4 = 0
-            result = scipy.optimize.root(eQs, np.array(guess), 1)
-            guess = [var[t] for var in vars]
-            result_flx = eQs(guess, 0)
-            for i in range(len(result_flx)):
-                flx[i][t] = result_flx[i]
+            guess = _advance_one_step(guess)
 
     my_list_nah2po4 = {'na':[fekm_na[-1], fikm_na[-1], fiks_na[-1], fike_na[-1], feks_na[-1]],
                        'k':[fekm_k[-1], fikm_k[-1], fiks_k[-1], fike_k[-1], feks_k[-1]],

@@ -1764,6 +1764,8 @@ if Figure_6_7_8:
     my_loaded_list = pickle.loads(read_file)
     of.close()
 
+    from flux_panel import check_flux_panel
+    check_flux_panel(my_loaded_list, by="solute")
     flux_na = np.array(my_loaded_list['na'])
     flux_k = np.array(my_loaded_list['k'])
     flux_cl = np.array(my_loaded_list['cl'])
